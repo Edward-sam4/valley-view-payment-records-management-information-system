@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VVPRMS - Valley View Secondary School</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f3f4f6;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #1e3a8a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .sidebar-header p {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.7);
+            margin: 0;
+        }
+
+        .nav {
+            flex: 1;
+            padding: 1rem;
+        }
+
+        .nav ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .nav li {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav a:hover, .nav a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            margin-left: 260px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #6b7280;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            color: #111827;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #1e40af;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th, table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        table th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 0.5rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 16px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header h1 {
+            font-size: 1.5rem;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>Valley View PRMS</h1>
+                <p style="color: #6b7280;">Payment Record Management System</p>
+            </div>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="loginUsername" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter password">
+            </div>
+            <button class="btn btn-primary" style="width: 100%" onclick="handleLogin()">Sign In</button>
+            <div style="margin-top: 1.5rem; padding: 1rem; background: #f3f4f6; border-radius: 6px; font-size: 0.75rem; color: #6b7280;">
+                <p style="margin-bottom: 0.5rem; font-weight: 600;">Default Credentials:</p>
+                <p>Admin: admin / admin123</p>
+                <p>Bursar: bursar / bursar123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="app hidden">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Valley View</h2>
+                <p>PRMS</p>
+            </div>
+            <nav class="nav">
+                <ul>
+                    <li><a onclick="showPage('dashboard')" id="nav-dashboard" class="active">Dashboard</a></li>
+                    <li><a onclick="showPage('students')" id="nav-students">Students</a></li>
+                    <li><a onclick="showPage('payments')" id="nav-payments">Payments</a></li>
+                    <li><a onclick="showPage('reports')" id="nav-reports">Reports</a></li>
+                </ul>
+            </nav>
+            <div style="padding: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                <button class="btn" style="width: 100%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white;" onclick="handleLogout()">
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div id="page-dashboard" class="container">
+                <div class="header">
+                    <h1>Dashboard</h1>
+                    <p>Overview of payment records and financial status</p>
+                </div>
+                <div class="stats-grid" id="dashboardStats"></div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 1.5rem;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Recent Payments</h2>
+                        </div>
+                        <table id="recentPaymentsTable"></table>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Outstanding Balances</h2>
+                        </div>
+                        <table id="outstandingTable"></table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Page -->
+            <div id="page-students" class="container hidden">
+                <div class="header">
+                    <h1>Students</h1>
+                    <p>Manage student records and fee information</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="search-bar">
+                            <input type="text" id="studentSearch" placeholder="Search students..." onkeyup="filterStudents()">
+                        </div>
+                        <button class="btn btn-primary" onclick="openStudentModal()">Add Student</button>
+                    </div>
+                    <table id="studentsTable"></table>
+                </div>
+            </div>
+
+            <!-- Payments Page -->
+            <div id="page-payments" class="container hidden">
+                <div class="header">
+                    <h1>Payments</h1>
+                    <p>Record and manage student fee payments</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="search-bar">
+                            <input type="text" id="paymentSearch" placeholder="Search payments..." onkeyup="filterPayments()">
+                        </div>
+                        <button class="btn btn-primary" onclick="openPaymentModal()">Record Payment</button>
+                    </div>
+                    <table id="paymentsTable"></table>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="page-reports" class="container hidden">
+                <div class="header">
+                    <h1>Financial Reports</h1>
+                    <p>Comprehensive financial analysis and statistics</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Summary</h2>
+                    </div>
+                    <div class="stats-grid" id="reportStats"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Payments by Class</h2>
+                    </div>
+                    <table id="classReportTable"></table>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Outstanding Balances</h2>
+                    </div>
+                    <table id="outstandingReportTable"></table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Student Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="studentModalTitle">Add Student</h3>
+                <button class="modal-close" onclick="closeStudentModal()">×</button>
+            </div>
+            <form id="studentForm" onsubmit="saveStudent(event)">
+                <input type="hidden" id="studentId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Student ID *</label>
+                        <input type="text" id="studentStudentId" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="studentFullName" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Class *</label>
+                        <input type="text" id="studentClass" required placeholder="e.g., S1, S2">
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="studentGender">
+                            <option value="">Select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Parent Name</label>
+                        <input type="text" id="studentParentName">
+                    </div>
+                    <div class="form-group">
+                        <label>Parent Phone</label>
+                        <input type="text" id="studentParentPhone">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Total Fees (UGX) *</label>
+                    <input type="number" id="studentTotalFees" required min="0">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%">Save Student</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Record Payment</h3>
+                <button class="modal-close" onclick="closePaymentModal()">×</button>
+            </div>
+            <form id="paymentForm" onsubmit="savePayment(event)">
+                <div class="form-group">
+                    <label>Student *</label>
+                    <select id="paymentStudentId" required onchange="updatePaymentBalance()">
+                        <option value="">Select Student</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Current Balance:</label>
+                    <input type="text" id="paymentCurrentBalance" readonly style="background: #f3f4f6;">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Amount (UGX) *</label>
+                        <input type="number" id="paymentAmount" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Method *</label>
+                        <select id="paymentMethod" required>
+                            <option value="Cash">Cash</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="Mobile Money">Mobile Money</option>
+                            <option value="Cheque">Cheque</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Term</label>
+                        <select id="paymentTerm">
+                            <option value="">Select Term</option>
+                            <option value="Term 1">Term 1</option>
+                            <option value="Term 2">Term 2</option>
+                            <option value="Term 3">Term 3</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Academic Year</label>
+                        <input type="text" id="paymentAcademicYear" placeholder="e.g., 2025/2026">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="paymentDescription" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%">Record Payment</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let students = JSON.parse(localStorage.getItem('vvprms_students')) || [];
+        let payments = JSON.parse(localStorage.getItem('vvprms_payments')) || [];
+        let currentUser = null;
+
+        // Utility Functions
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('ug-UG', {
+                style: 'currency',
+                currency: 'UGX'
+            }).format(amount || 0);
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        function saveData() {
+            localStorage.setItem('vvprms_students', JSON.stringify(students));
+            localStorage.setItem('vvprms_payments', JSON.stringify(payments));
+        }
+
+        // Authentication
+        function handleLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if ((username === 'admin' && password === 'admin123') || 
+                (username === 'bursar' && password === 'bursar123')) {
+                currentUser = { username, role: username === 'admin' ? 'admin' : 'bursar' };
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                showPage('dashboard');
+            } else {
+                alert('Invalid credentials');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        // Navigation
+        function showPage(page) {
+            document.querySelectorAll('[id^="page-"]').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page-${page}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav a').forEach(a => a.classList.remove('active'));
+            document.getElementById(`nav-${page}`).classList.add('active');
+
+            if (page === 'dashboard') loadDashboard();
+            if (page === 'students') loadStudents();
+            if (page === 'payments') loadPayments();
+            if (page === 'reports') loadReports();
+        }
+
+        // Dashboard
+        function loadDashboard() {
+            const totalStudents = students.length;
+            const totalFees = students.reduce((sum, s) => sum + (parseFloat(s.totalFees) || 0), 0);
+            const totalPaid = students.reduce((sum, s) => sum + (parseFloat(s.amountPaid) || 0), 0);
+            const totalBalance = students.reduce((sum, s) => sum + (parseFloat(s.balance) || 0), 0);
+            const todayPayments = payments.filter(p => new Date(p.date).toDateString() === new Date().toDateString());
+            const todayAmount = todayPayments.reduce((sum, p) => sum + parseFloat(p.amount), 0);
+
+            document.getElementById('dashboardStats').innerHTML = `
+                <div class="stat-card">
+                    <div class="label">Total Students</div>
+                    <div class="value">${totalStudents}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Total Collected</div>
+                    <div class="value">${formatCurrency(totalPaid)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Today's Collection</div>
+                    <div class="value">${formatCurrency(todayAmount)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Outstanding Balance</div>
+                    <div class="value">${formatCurrency(totalBalance)}</div>
+                </div>
+            `;
+
+            // Recent Payments
+            const recentPayments = [...payments].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10);
+            document.getElementById('recentPaymentsTable').innerHTML = `
+                <thead><tr><th>Receipt</th><th>Student</th><th>Amount</th><th>Date</th></tr></thead>
+                <tbody>
+                    ${recentPayments.length === 0 ? '<tr><td colspan="4">No payments yet</td></tr>' : 
+                    recentPayments.map(p => {
+                        const student = students.find(s => s.id === p.studentId);
+                        return `<tr>
+                            <td>${p.receiptNumber}</td>
+                            <td>${student ? student.fullName : 'Unknown'}</td>
+                            <td style="color: #10b981; font-weight: 600">${formatCurrency(p.amount)}</td>
+                            <td>${new Date(p.date).toLocaleDateString()}</td>
+                        </tr>`;
+                    }).join('')}
+                </tbody>
+            `;
+
+            // Outstanding Balances
+            const outstanding = students.filter(s => parseFloat(s.balance) > 0).sort((a, b) => parseFloat(b.balance) - parseFloat(a.balance)).slice(0, 10);
+            document.getElementById('outstandingTable').innerHTML = `
+                <thead><tr><th>Student</th><th>Class</th><th>Balance</th></tr></thead>
+                <tbody>
+                    ${outstanding.length === 0 ? '<tr><td colspan="3">No outstanding balances</td></tr>' :
+                    outstanding.map(s => `<tr>
+                        <td>${s.fullName}</td>
+                        <td>${s.class}</td>
+                        <td style="color: #ef4444; font-weight: 600">${formatCurrency(s.balance)}</td>
+                    </tr>`).join('')}
+                </tbody>
+            `;
+        }
+
+        // Students
+        function loadStudents() {
+            filterStudents();
+        }
+
+        function filterStudents() {
+            const search = document.getElementById('studentSearch').value.toLowerCase();
+            const filtered = students.filter(s => 
+                s.fullName.toLowerCase().includes(search) || 
+                s.studentId.toLowerCase().includes(search)
+            );
+
+            document.getElementById('studentsTable').innerHTML = `
+                <thead><tr><th>ID</th><th>Name</th><th>Class</th><th>Total Fees</th><th>Paid</th><th>Balance</th><th>Actions</th></tr></thead>
+                <tbody>
+                    ${filtered.length === 0 ? '<tr><td colspan="7">No students found</td></tr>' :
+                    filtered.map(s => `<tr>
+                        <td>${s.studentId}</td>
+                        <td>${s.fullName}</td>
+                        <td>${s.class}</td>
+                        <td>${formatCurrency(s.totalFees)}</td>
+                        <td style="color: #10b981">${formatCurrency(s.amountPaid)}</td>
+                        <td style="color: ${parseFloat(s.balance) > 0 ? '#ef4444' : '#10b981'}; font-weight: 600">${formatCurrency(s.balance)}</td>
+                        <td>
+                            <button class="btn btn-secondary btn-sm" onclick="editStudent('${s.id}')">Edit</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">Delete</button>
+                        </td>
+                    </tr>`).join('')}
+                </tbody>
+            `;
+        }
+
+        function openStudentModal(student = null) {
+            document.getElementById('studentModal').classList.add('active');
+            if (student) {
+                document.getElementById('studentModalTitle').textContent = 'Edit Student';
+                document.getElementById('studentId').value = student.id;
+                document.getElementById('studentStudentId').value = student.studentId;
+                document.getElementById('studentFullName').value = student.fullName;
+                document.getElementById('studentClass').value = student.class;
+                document.getElementById('studentGender').value = student.gender || '';
+                document.getElementById('studentParentName').value = student.parentName || '';
+                document.getElementById('studentParentPhone').value = student.parentPhone || '';
+                document.getElementById('studentTotalFees').value = student.totalFees;
+            } else {
+                document.getElementById('studentModalTitle').textContent = 'Add Student';
+                document.getElementById('studentForm').reset();
+                document.getElementById('studentId').value = '';
+            }
+        }
+
+        function closeStudentModal() {
+            document.getElementById('studentModal').classList.remove('active');
+        }
+
+        function saveStudent(e) {
+            e.preventDefault();
+            const id = document.getElementById('studentId').value;
+            const studentData = {
+                id: id || generateId(),
+                studentId: document.getElementById('studentStudentId').value,
+                fullName: document.getElementById('studentFullName').value,
+                class: document.getElementById('studentClass').value,
+                gender: document.getElementById('studentGender').value,
+                parentName: document.getElementById('studentParentName').value,
+                parentPhone: document.getElementById('studentParentPhone').value,
+                totalFees: parseFloat(document.getElementById('studentTotalFees').value) || 0,
+                amountPaid: 0,
+                balance: parseFloat(document.getElementById('studentTotalFees').value) || 0
+            };
+
+            if (id) {
+                const index = students.findIndex(s => s.id === id);
+                studentData.amountPaid = students[index].amountPaid;
+                studentData.balance = studentData.totalFees - studentData.amountPaid;
+                students[index] = studentData;
+            } else {
+                students.push(studentData);
+            }
+
+            saveData();
+            closeStudentModal();
+            loadStudents();
+        }
+
+        function editStudent(id) {
+            const student = students.find(s => s.id === id);
+            openStudentModal(student);
+        }
+
+        function deleteStudent(id) {
+            if (confirm('Are you sure you want to delete this student?')) {
+                students = students.filter(s => s.id !== id);
+                payments = payments.filter(p => p.studentId !== id);
+                saveData();
+                loadStudents();
+            }
+        }
+
+        // Payments
+        function loadPayments() {
+            filterPayments();
+        }
+
+        function filterPayments() {
+            const search = document.getElementById('paymentSearch').value.toLowerCase();
+            const filtered = payments.filter(p => {
+                const student = students.find(s => s.id === p.studentId);
+                return (student && student.fullName.toLowerCase().includes(search)) ||
+                       p.receiptNumber.toLowerCase().includes(search);
+            });
+
+            document.getElementById('paymentsTable').innerHTML = `
+                <thead><tr><th>Receipt</th><th>Date</th><th>Student</th><th>Class</th><th>Amount</th><th>Method</th><th>Actions</th></tr></thead>
+                <tbody>
+                    ${filtered.length === 0 ? '<tr><td colspan="7">No payments found</td></tr>' :
+                    filtered.map(p => {
+                        const student = students.find(s => s.id === p.studentId);
+                        return `<tr>
+                            <td>${p.receiptNumber}</td>
+                            <td>${new Date(p.date).toLocaleDateString()}</td>
+                            <td>${student ? student.fullName : 'Unknown'}</td>
+                            <td>${student ? student.class : '-'}</td>
+                            <td style="color: #10b981; font-weight: 600">${formatCurrency(p.amount)}</td>
+                            <td>${p.method}</td>
+                            <td><button class="btn btn-secondary btn-sm" onclick="printReceipt('${p.id}')">Receipt</button></td>
+                        </tr>`;
+                    }).join('')}
+                </tbody>
+            `;
+        }
+
+        function openPaymentModal() {
+            document.getElementById('paymentModal').classList.add('active');
+            document.getElementById('paymentForm').reset();
+            document.getElementById('paymentStudentId').innerHTML = '<option value="">Select Student</option>' +
+                students.filter(s => s.status !== 'inactive').map(s => 
+                    `<option value="${s.id}">${s.fullName} (${s.class}) - Balance: ${formatCurrency(s.balance)}</option>`
+                ).join('');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+        }
+
+        function updatePaymentBalance() {
+            const studentId = document.getElementById('paymentStudentId').value;
+            const student = students.find(s => s.id === studentId);
+            document.getElementById('paymentCurrentBalance').value = student ? formatCurrency(student.balance) : '';
+        }
+
+        function savePayment(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('paymentStudentId').value;
+            const amount = parseFloat(document.getElementById('paymentAmount').value);
+            
+            const payment = {
+                id: generateId(),
+                studentId: studentId,
+                amount: amount,
+                method: document.getElementById('paymentMethod').value,
+                term: document.getElementById('paymentTerm').value,
+                academicYear: document.getElementById('paymentAcademicYear').value,
+                description: document.getElementById('paymentDescription').value,
+                receiptNumber: `RCP-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+                date: new Date().toISOString()
+            };
+
+            payments.push(payment);
+
+            // Update student balance
+            const studentIndex = students.findIndex(s => s.id === studentId);
+            if (studentIndex !== -1) {
+                students[studentIndex].amountPaid += amount;
+                students[studentIndex].balance = students[studentIndex].totalFees - students[studentIndex].amountPaid;
+            }
+
+            saveData();
+            closePaymentModal();
+            loadPayments();
+            alert(`Payment recorded successfully!\nReceipt Number: ${payment.receiptNumber}`);
+        }
+
+        function printReceipt(paymentId) {
+            const payment = payments.find(p => p.id === paymentId);
+            const student = students.find(s => s.id === payment.studentId);
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head><title>Receipt - ${payment.receiptNumber}</title>
+                <style>
+                    body { font-family: Arial, sans-serif; padding: 40px; max-width: 600px; margin: 0 auto; }
+                    .header { text-align: center; border-bottom: 2px solid #1e40af; padding-bottom: 20px; margin-bottom: 20px; }
+                    .header h1 { color: #1e40af; margin: 0; }
+                    .receipt-info { margin: 20px 0; }
+                    .amount { font-size: 24px; font-weight: bold; color: #10b981; text-align: center; margin: 20px 0; }
+                </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>VALLEY VIEW SECONDARY SCHOOL</h1>
+                        <p>Payment Record Management System</p>
+                    </div>
+                    <div class="receipt-info">
+                        <p><strong>Receipt No:</strong> ${payment.receiptNumber}</p>
+                        <p><strong>Date:</strong> ${new Date(payment.date).toLocaleDateString()}</p>
+                        <p><strong>Student:</strong> ${student ? student.fullName : 'Unknown'}</p>
+                        <p><strong>Class:</strong> ${student ? student.class : '-'}</p>
+                        <p><strong>Payment Method:</strong> ${payment.method}</p>
+                        ${payment.term ? `<p><strong>Term:</strong> ${payment.term}</p>` : ''}
+                        ${payment.academicYear ? `<p><strong>Academic Year:</strong> ${payment.academicYear}</p>` : ''}
+                    </div>
+                    <div class="amount">UGX ${new Intl.NumberFormat('ug-UG').format(payment.amount)}</div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Reports
+        function loadReports() {
+            const totalStudents = students.length;
+            const totalFees = students.reduce((sum, s) => sum + (parseFloat(s.totalFees) || 0), 0);
+            const totalPaid = students.reduce((sum, s) => sum + (parseFloat(s.amountPaid) || 0), 0);
+            const totalBalance = students.reduce((sum, s) => sum + (parseFloat(s.balance) || 0), 0);
+
+            document.getElementById('reportStats').innerHTML = `
+                <div class="stat-card">
+                    <div class="label">Total Students</div>
+                    <div class="value">${totalStudents}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Total Fees Required</div>
+                    <div class="value">${formatCurrency(totalFees)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Total Collected</div>
+                    <div class="value">${formatCurrency(totalPaid)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Outstanding Balance</div>
+                    <div class="value">${formatCurrency(totalBalance)}</div>
+                </div>
+            `;
+
+            // By Class
+            const classData = {};
+            students.forEach(s => {
+                if (!classData[s.class]) {
+                    classData[s.class] = { count: 0, fees: 0, paid: 0 };
+                }
+                classData[s.class].count++;
+                classData[s.class].fees += parseFloat(s.totalFees) || 0;
+                classData[s.class].paid += parseFloat(s.amountPaid) || 0;
+            });
+
+            document.getElementById('classReportTable').innerHTML = `
+                <thead><tr><th>Class</th><th>Students</th><th>Total Fees</th><th>Total Paid</th><th>Outstanding</th><th>Rate</th></tr></thead>
+                <tbody>
+                    ${Object.keys(classData).length === 0 ? '<tr><td colspan="6">No data</td></tr>' :
+                    Object.keys(classData).map(cls => {
+                        const data = classData[cls];
+                        const balance = data.fees - data.paid;
+                        const rate = data.fees > 0 ? ((data.paid / data.fees) * 100).toFixed(1) : 0;
+                        return `<tr>
+                            <td>${cls}</td>
+                            <td>${data.count}</td>
+                            <td>${formatCurrency(data.fees)}</td>
+                            <td style="color: #10b981">${formatCurrency(data.paid)}</td>
+                            <td style="color: #ef4444; font-weight: 600">${formatCurrency(balance)}</td>
+                            <td>${rate}%</td>
+                        </tr>`;
+                    }).join('')}
+                </tbody>
+            `;
+
+            // Outstanding
+            const outstanding = students.filter(s => parseFloat(s.balance) > 0).sort((a, b) => parseFloat(b.balance) - parseFloat(a.balance));
+            document.getElementById('outstandingReportTable').innerHTML = `
+                <thead><tr><th>Student</th><th>Class</th><th>Parent</th><th>Phone</th><th>Balance</th></tr></thead>
+                <tbody>
+                    ${outstanding.length === 0 ? '<tr><td colspan="5">No outstanding balances</td></tr>' :
+                    outstanding.map(s => `<tr>
+                        <td>${s.fullName}</td>
+                        <td>${s.class}</td>
+                        <td>${s.parentName || '-'}</td>
+                        <td>${s.parentPhone || '-'}</td>
+                        <td style="color: #ef4444; font-weight: 600">${formatCurrency(s.balance)}</td>
+                    </tr>`).join('')}
+                </tbody>
+            `;
+        }
+    </script>
+</body>
+</html>
