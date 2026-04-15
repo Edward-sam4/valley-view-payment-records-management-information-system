@@ -4,7 +4,9 @@ import Login from './components/Login';
 import Dashboard from './components/Dashboard';
 import Students from './components/Students';
 import Payments from './components/Payments';
+import Expenses from './components/Expenses';
 import Reports from './components/Reports';
+import Settings from './components/Settings';
 import Sidebar from './components/Sidebar';
 import './App.css';
 
@@ -49,7 +51,9 @@ function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/students" element={<Students />} />
             <Route path="/payments" element={<Payments />} />
+            <Route path="/expenses" element={<Expenses />} />
             <Route path="/reports" element={<Reports />} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<Navigate to="/dashboard" />} />
           </Routes>
         </main>

@@ -133,6 +133,9 @@ function Payments() {
         </head>
         <body>
           <div class="header">
+            <div style="text-align: center; margin-bottom: 15px;">
+              <img src="/logo.webp" alt="Valley View Logo" style="width: 80px; height: 80px; object-fit: contain;" />
+            </div>
             <h1>VALLEY VIEW SECONDARY SCHOOL</h1>
             <p>Payment Record Management System</p>
           </div>
@@ -172,13 +175,36 @@ function Payments() {
   if (loading) return <div className="loading">Loading payments...</div>;
 
   return (
-    <div className="container">
-      <div className="header">
+    <div className="container" style={{ position: 'relative' }}>
+      {/* Watermark Logo */}
+      <div style={{
+        position: 'fixed',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        zIndex: 0,
+        opacity: 0.05,
+        pointerEvents: 'none',
+        width: '400px',
+        height: '400px'
+      }}>
+        <img 
+          src="/logo.webp" 
+          alt="Watermark" 
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain'
+          }}
+        />
+      </div>
+      
+      <div className="header" style={{ position: 'relative', zIndex: 1 }}>
         <h1>Payments</h1>
         <p>Record and manage student fee payments</p>
       </div>
 
-      <div className="card">
+      <div className="card" style={{ position: 'relative', zIndex: 1 }}>
         <div className="card-header">
           <div style={{ display: 'flex', gap: '1rem', flex: 1, flexWrap: 'wrap' }}>
             <div className="search-bar">
@@ -280,7 +306,7 @@ function Payments() {
 
       {/* Record Payment Modal */}
       {showModal && (
-        <div className="modal-overlay" onClick={handleCloseModal}>
+        <div className="modal-overlay" onClick={handleCloseModal} style={{ zIndex: 2 }}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3>Record Payment</h3>

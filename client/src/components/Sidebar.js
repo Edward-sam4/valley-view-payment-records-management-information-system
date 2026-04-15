@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, 
@@ -6,31 +6,63 @@ import {
   DollarSign, 
   FileText, 
   LogOut,
-  GraduationCap 
+  GraduationCap,
+  Menu,
+  X,
+  CreditCard,
+  Settings
 } from 'lucide-react';
 
 function Sidebar({ user, onLogout }) {
   const location = useLocation();
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   const menuItems = [
     { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { path: '/students', icon: Users, label: 'Students' },
     { path: '/payments', icon: DollarSign, label: 'Payments' },
+    { path: '/expenses', icon: CreditCard, label: 'Expenses' },
     { path: '/reports', icon: FileText, label: 'Reports' },
+    { path: '/settings', icon: Settings, label: 'Settings' },
   ];
 
   return (
-    <aside style={{
-      width: '260px',
-      background: '#1e3a8a',
-      color: 'white',
-      display: 'flex',
-      flexDirection: 'column',
-      position: 'fixed',
-      height: '100vh',
-      left: 0,
-      top: 0
-    }}>
+    <>
+      {/* Toggle Button */}
+      <button
+        onClick={() => setIsCollapsed(!isCollapsed)}
+        style={{
+          position: 'fixed',
+          top: '1rem',
+          left: isCollapsed ? '1rem' : '270px',
+          zIndex: 1000,
+          background: '#1e3a8a',
+          color: 'white',
+          border: 'none',
+          borderRadius: '8px',
+          padding: '0.5rem',
+          cursor: 'pointer',
+          transition: 'all 0.3s ease',
+          boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
+        }}
+      >
+        {isCollapsed ? <Menu size={20} /> : <X size={20} />}
+      </button>
+
+      <aside style={{
+        width: isCollapsed ? '0' : '260px',
+        background: '#1e3a8a',
+        color: 'white',
+        display: 'flex',
+        flexDirection: 'column',
+        position: 'fixed',
+        height: '100vh',
+        left: 0,
+        top: 0,
+        transition: 'width 0.3s ease',
+        overflow: 'hidden',
+        zIndex: 999
+      }}>
       <div style={{
         padding: '1.5rem',
         borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
@@ -43,13 +75,22 @@ function Sidebar({ user, onLogout }) {
           <div style={{
             width: '40px',
             height: '40px',
-            background: 'rgba(255, 255, 255, 0.1)',
             borderRadius: '8px',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center'
+            justifyContent: 'center',
+            overflow: 'hidden',
+            background: 'transparent'
           }}>
-            <GraduationCap size={24} color="white" />
+            <img 
+              src="/logo.webp" 
+              alt="Valley View Logo" 
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover'
+              }}
+            />
           </div>
           <div>
             <h2 style={{
@@ -164,6 +205,7 @@ function Sidebar({ user, onLogout }) {
         </button>
       </div>
     </aside>
+    </>
   );
 }
 

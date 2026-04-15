@@ -1,4 +1,4 @@
-# Valley View Payment Record Management System (VVPRMS)
+# Valley View Payment Record Management Information System (VVPRIMS)
 
 A comprehensive Payment Record Management Information System for Valley View Secondary School in Uganda.
 

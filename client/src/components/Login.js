@@ -38,7 +38,7 @@ function Login({ onLogin }) {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)',
+      background: 'linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #2563eb 100%)',
       padding: '1rem'
     }}>
       <div style={{
